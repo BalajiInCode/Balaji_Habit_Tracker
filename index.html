@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balaji's Habit Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --accent: #00ff88;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e8e8f0;
+    --text2: #8888aa;
+    --border: #2a2a3a;
+    --red: #ff4466;
+    --blue: #3b82f6;
+    --card-r: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(124,58,237,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 10% 80%, rgba(0,255,136,0.07) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 16px 80px; }
+
+  /* HEADER */
+  header {
+    padding: 28px 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .date-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: var(--text2);
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 8px;
+  }
+
+  /* MOTIVATION CARD */
+  .motivation-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: var(--card-r);
+    padding: 18px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .motivation-card::before {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(0,255,136,0.15), transparent);
+    border-radius: 50%;
+  }
+  .motivation-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .motivation-text {
+    font-size: 15px; font-weight: 600; line-height: 1.5;
+    color: var(--text);
+  }
+  .motivation-author {
+    font-size: 12px; color: var(--text2); margin-top: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+  .refresh-btn {
+    position: absolute; bottom: 14px; right: 14px;
+    background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3);
+    color: var(--accent); width: 30px; height: 30px;
+    border-radius: 8px; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .refresh-btn:hover { background: rgba(0,255,136,0.2); }
+
+  /* STATS ROW */
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--card-r); padding: 14px 10px; text-align: center;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-val {
+    font-size: 24px; font-weight: 800;
+    font-family: 'Space Mono', monospace;
+  }
+  .stat-val.green { color: var(--accent); }
+  .stat-val.purple { color: var(--accent2); }
+  .stat-val.amber { color: var(--accent3); }
+  .stat-label { font-size: 10px; color: var(--text2); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    color: var(--text2); text-transform: uppercase; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* GRAPH */
+  .graph-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--card-r); padding: 16px; margin-bottom: 20px;
+  }
+  .graph-title {
+    font-size: 13px; font-weight: 700; color: var(--text2); margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .graph-period-btns { display: flex; gap: 6px; }
+  .period-btn {
+    font-size: 10px; padding: 3px 8px; border-radius: 6px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text2); cursor: pointer; font-family: 'Space Mono', monospace;
+    transition: all 0.2s;
+  }
+  .period-btn.active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  #chart-canvas { width: 100%; height: 140px; }
+
+  /* HABIT LIST */
+  .habits-section { margin-bottom: 20px; }
+  .habit-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--card-r); padding: 16px;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 14px;
+    transition: all 0.2s; cursor: default;
+    animation: slideIn 0.3s ease both;
+  }
+  @keyframes slideIn { from { opacity:0; transform: translateX(-10px); } to { opacity:1; transform: translateX(0); } }
+  .habit-card.done { border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.04); }
+
+  .habit-checkbox {
+    width: 26px; height: 26px; border-radius: 8px;
+    border: 2px solid var(--border); background: transparent;
+    cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-size: 14px;
+  }
+  .habit-checkbox.checked { background: var(--accent); border-color: var(--accent); }
+
+  .habit-info { flex: 1; min-width: 0; }
+  .habit-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .habit-name.done { color: var(--accent); }
+  .habit-streak {
+    font-size: 11px; color: var(--text2); margin-top: 2px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .habit-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .habit-pct {
+    font-size: 12px; font-family: 'Space Mono', monospace;
+    color: var(--text2);
+  }
+  .mini-bar { width: 60px; height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+
+  .habit-actions { display: flex; gap: 6px; margin-left: 4px; }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 8px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text2); cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* ADD HABIT */
+  .add-habit-btn {
+    width: 100%; padding: 14px;
+    border: 2px dashed var(--border); border-radius: var(--card-r);
+    background: transparent; color: var(--text2);
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s; margin-bottom: 20px;
+  }
+  .add-habit-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* CALENDAR HEATMAP */
+  .heatmap-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--card-r); padding: 16px; margin-bottom: 20px;
+  }
+  .heatmap-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px;
+  }
+  .heatmap-day-label {
+    font-size: 9px; color: var(--text2); text-align: center;
+    font-family: 'Space Mono', monospace; padding-bottom: 4px;
+  }
+  .heatmap-cell {
+    aspect-ratio: 1; border-radius: 4px;
+    background: var(--border); cursor: default;
+    position: relative; transition: transform 0.1s;
+  }
+  .heatmap-cell:hover { transform: scale(1.3); z-index: 2; }
+  .heatmap-cell.l1 { background: rgba(0,255,136,0.2); }
+  .heatmap-cell.l2 { background: rgba(0,255,136,0.4); }
+  .heatmap-cell.l3 { background: rgba(0,255,136,0.65); }
+  .heatmap-cell.l4 { background: var(--accent); }
+  .heatmap-cell.today { outline: 2px solid var(--accent3); outline-offset: 2px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    z-index: 100; display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0; padding: 24px; width: 100%; max-width: 480px;
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+  .modal-input {
+    width: 100%; padding: 12px 14px; background: var(--bg3);
+    border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: 'Syne', sans-serif; font-size: 15px;
+    outline: none; margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; display: block; }
+  .emoji-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .emoji-opt {
+    width: 40px; height: 40px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg3);
+    font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .emoji-opt.selected { border-color: var(--accent); background: rgba(0,255,136,0.1); }
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-cancel {
+    flex: 1; padding: 13px; border-radius: 12px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text2); font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-add {
+    flex: 2; padding: 13px; border-radius: 12px;
+    border: none; background: var(--accent);
+    color: var(--bg); font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .btn-add:hover { opacity: 0.85; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--bg3); border: 1px solid var(--accent);
+    border-radius: 12px; padding: 12px 20px;
+    font-size: 14px; font-weight: 600; color: var(--accent);
+    z-index: 200; transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* STREAK BADGE */
+  .streak-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 8px; padding: 3px 8px;
+    font-size: 11px; color: var(--accent3); font-family: 'Space Mono', monospace;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,15,0.95); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 10px 0 14px;
+    z-index: 50;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; color: var(--text2); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    transition: color 0.2s; padding: 4px 16px;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; }
+
+  /* PAGE SECTIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HISTORY TABLE */
+  .history-table { width: 100%; border-collapse: collapse; }
+  .history-table th {
+    font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text2); padding: 8px 6px; border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .history-table td {
+    font-size: 13px; padding: 10px 6px; border-bottom: 1px solid rgba(42,42,58,0.5);
+    font-family: 'Space Mono', monospace;
+  }
+  .badge-done { color: var(--accent); }
+  .badge-miss { color: var(--red); }
+
+  /* SETTINGS */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .setting-label { font-size: 15px; font-weight: 600; }
+  .setting-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .toggle {
+    width: 44px; height: 24px; background: var(--border); border-radius: 12px;
+    position: relative; cursor: pointer; transition: background 0.2s;
+    border: none; flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: ''; position: absolute;
+    width: 18px; height: 18px; background: white; border-radius: 50%;
+    top: 3px; left: 3px; transition: transform 0.2s;
+  }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed; width: 8px; height: 8px; border-radius: 2px;
+    pointer-events: none; z-index: 300;
+    animation: confetti-fall 1.2s ease-in forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--text2);
+  }
+  .empty-state .big { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <header>
+      <div class="logo">⚡ HabitForge</div>
+      <div class="date-badge" id="header-date"></div>
+    </header>
+
+    <!-- Motivation -->
+    <div class="motivation-card">
+      <div class="motivation-label">✦ Daily Motivation</div>
+      <div class="motivation-text" id="motivation-text"></div>
+      <div class="motivation-author" id="motivation-author"></div>
+      <button class="refresh-btn" onclick="refreshMotivation()" title="New quote">↻</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val green" id="stat-today">0</div>
+        <div class="stat-label">Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val purple" id="stat-streak">0</div>
+        <div class="stat-label">🔥 Streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val amber" id="stat-total">0</div>
+        <div class="stat-label">All Time</div>
+      </div>
+    </div>
+
+    <!-- Graph -->
+    <div class="graph-card">
+      <div class="graph-title">
+        <span>Completion %</span>
+        <div class="graph-period-btns">
+          <button class="period-btn active" onclick="setGraphPeriod(7, this)">7D</button>
+          <button class="period-btn" onclick="setGraphPeriod(14, this)">14D</button>
+          <button class="period-btn" onclick="setGraphPeriod(30, this)">30D</button>
+        </div>
+      </div>
+      <canvas id="chart-canvas"></canvas>
+    </div>
+
+    <!-- Habits -->
+    <div class="section-title">Today's Habits</div>
+    <div class="habits-section" id="habits-list"></div>
+    <button class="add-habit-btn" onclick="openAddModal()">+ Add New Habit</button>
+
+    <!-- Heatmap -->
+    <div class="section-title">Activity Heatmap</div>
+    <div class="heatmap-card">
+      <div style="font-size:12px;color:var(--text2);display:flex;justify-content:space-between;align-items:center;">
+        <span>Last 28 days</span>
+        <div style="display:flex;gap:4px;align-items:center;font-size:10px;">
+          <span>Less</span>
+          <div style="width:10px;height:10px;border-radius:2px;background:var(--border);"></div>
+          <div style="width:10px;height:10px;border-radius:2px;background:rgba(0,255,136,0.2);"></div>
+          <div style="width:10px;height:10px;border-radius:2px;background:rgba(0,255,136,0.5);"></div>
+          <div style="width:10px;height:10px;border-radius:2px;background:var(--accent);"></div>
+          <span>More</span>
+        </div>
+      </div>
+      <div class="heatmap-grid" id="heatmap-grid"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY PAGE -->
+  <div class="page" id="page-history">
+    <header>
+      <div class="logo">📅 History</div>
+    </header>
+    <div class="section-title">Past 30 Days</div>
+    <div class="graph-card" style="margin-bottom:20px;">
+      <table class="history-table" id="history-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Completed</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STATS PAGE -->
+  <div class="page" id="page-stats">
+    <header>
+      <div class="logo">📊 Stats</div>
+    </header>
+    <div class="section-title">Per Habit</div>
+    <div id="habit-stats-list"></div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="page-settings">
+    <header>
+      <div class="logo">⚙️ Settings</div>
+    </header>
+    <div class="graph-card">
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Start Date</div>
+          <div class="setting-sub">When did you start tracking?</div>
+        </div>
+        <input type="date" id="start-date-input" class="modal-input" style="width:auto;margin:0;padding:6px 10px;font-size:13px;" onchange="saveStartDate(this.value)">
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Notifications</div>
+          <div class="setting-sub">Daily reminder (browser)</div>
+        </div>
+        <button class="toggle" id="notif-toggle" onclick="toggleNotif(this)"></button>
+      </div>
+      <div class="setting-row" style="border:none;">
+        <div>
+          <div class="setting-label">Reset All Data</div>
+          <div class="setting-sub" style="color:var(--red);">Cannot be undone!</div>
+        </div>
+        <button onclick="resetAll()" style="background:rgba(255,68,102,0.15);border:1px solid var(--red);color:var(--red);padding:8px 14px;border-radius:10px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;">Reset</button>
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:20px;">About</div>
+    <div class="graph-card" style="font-size:13px;color:var(--text2);line-height:1.8;">
+      <b style="color:var(--text);">HabitForge</b> — Built for Balaji 🚀<br>
+      Store data in browser (localStorage).<br>
+      Works offline. GitHub Pages ready.<br><br>
+      <span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:11px;">v1.0 · Made with ⚡</span>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="showPage('home', this)">
+    <div class="nav-icon">🏠</div>Today
+  </div>
+  <div class="nav-item" onclick="showPage('history', this)">
+    <div class="nav-icon">📅</div>History
+  </div>
+  <div class="nav-item" onclick="showPage('stats', this)">
+    <div class="nav-icon">📊</div>Stats
+  </div>
+  <div class="nav-item" onclick="showPage('settings', this)">
+    <div class="nav-icon">⚙️</div>Settings
+  </div>
+</nav>
+
+<!-- ADD HABIT MODAL -->
+<div class="modal-overlay" id="add-modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">New Habit ✨</div>
+    <label class="modal-label">Habit Name</label>
+    <input class="modal-input" id="habit-name-input" placeholder="e.g. Morning Walk" maxlength="30">
+    <label class="modal-label">Pick an Icon</label>
+    <div class="emoji-grid" id="emoji-grid"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-add" onclick="addHabit()">Add Habit</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────
+const EMOJIS = ['🏃','📚','🐍','🗣️','💧','🥗','😴','🧘','💪','✍️','🎸','🎨','🧠','🌱','🏋️','🚴','🧹','📝','💻','🎯','🌅','🤸','🫀','🎵'];
+let selectedEmoji = '🏃';
+
+const MOTIVATIONS = [
+  { text: "Small daily improvements are the key to staggering long-term results.", author: "— Anonymous" },
+  { text: "You don't have to be great to start, but you have to start to be great.", author: "— Zig Ziglar" },
+  { text: "Discipline is choosing between what you want now and what you want most.", author: "— Abraham Lincoln" },
+  { text: "The secret of getting ahead is getting started.", author: "— Mark Twain" },
+  { text: "Success is the sum of small efforts, repeated day in and day out.", author: "— Robert Collier" },
+  { text: "We are what we repeatedly do. Excellence is not an act, but a habit.", author: "— Aristotle" },
+  { text: "Don't watch the clock; do what it does. Keep going.", author: "— Sam Levenson" },
+  { text: "Your future is created by what you do today, not tomorrow.", author: "— Robert Kiyosaki" },
+  { text: "It does not matter how slowly you go as long as you do not stop.", author: "— Confucius" },
+  { text: "Action is the foundational key to all success.", author: "— Pablo Picasso" },
+  { text: "Believe you can and you're halfway there.", author: "— Theodore Roosevelt" },
+  { text: "The only way to do great work is to love what you do.", author: "— Steve Jobs" },
+  { text: "Push yourself, because no one else is going to do it for you.", author: "— Anonymous" },
+  { text: "Great things never come from comfort zones.", author: "— Anonymous" },
+  { text: "Dream it. Wish it. Do it.", author: "— Anonymous" },
+  { text: "Wake up with determination. Go to bed with satisfaction.", author: "— Anonymous" },
+  { text: "Hardships often prepare ordinary people for an extraordinary destiny.", author: "— C.S. Lewis" },
+  { text: "You are braver than you believe, stronger than you seem.", author: "— A.A. Milne" },
+  { text: "Success doesn't just find you. You have to go out and get it.", author: "— Anonymous" },
+  { text: "The harder you work for something, the greater you'll feel when you achieve it.", author: "— Anonymous" },
+];
+
+function loadData() {
+  return {
+    habits: JSON.parse(localStorage.getItem('hf_habits') || '[]'),
+    logs: JSON.parse(localStorage.getItem('hf_logs') || '{}'),
+    startDate: localStorage.getItem('hf_start') || today(),
+    lastMotivation: parseInt(localStorage.getItem('hf_moti') || '0'),
+  };
+}
+
+function saveHabits(habits) { localStorage.setItem('hf_habits', JSON.stringify(habits)); }
+function saveLogs(logs) { localStorage.setItem('hf_logs', JSON.stringify(logs)); }
+
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'2-digit' });
+}
+
+// ─── INIT ──────────────────────────────────────────────────────
+let data = loadData();
+
+// Default habits if empty
+if (data.habits.length === 0) {
+  data.habits = [
+    { id: 'h1', name: 'Exercise', icon: '🏃' },
+    { id: 'h2', name: 'Book Reading', icon: '📚' },
+    { id: 'h3', name: 'Python', icon: '🐍' },
+    { id: 'h4', name: 'English Speaking', icon: '🗣️' },
+  ];
+  saveHabits(data.habits);
+}
+
+// Header date
+document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short' });
+
+// Start date input
+const startInp = document.getElementById('start-date-input');
+startInp.value = data.startDate;
+
+// ─── MOTIVATION ───────────────────────────────────────────────
+function refreshMotivation() {
+  const idx = Math.floor(Math.random() * MOTIVATIONS.length);
+  const m = MOTIVATIONS[idx];
+  document.getElementById('motivation-text').textContent = m.text;
+  document.getElementById('motivation-author').textContent = m.author;
+  localStorage.setItem('hf_moti', idx);
+}
+
+// Daily new motivation
+const todayKey = today();
+const lastMotiDate = localStorage.getItem('hf_moti_date');
+if (lastMotiDate !== todayKey) {
+  localStorage.setItem('hf_moti_date', todayKey);
+  refreshMotivation();
+} else {
+  const saved = MOTIVATIONS[data.lastMotivation] || MOTIVATIONS[0];
+  document.getElementById('motivation-text').textContent = saved.text;
+  document.getElementById('motivation-author').textContent = saved.author;
+}
+
+// ─── GRAPH ───────────────────────────────────────────────────
+let graphPeriod = 7;
+let graphCanvas, ctx;
+
+function setGraphPeriod(days, btn) {
+  graphPeriod = days;
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawGraph();
+}
+
+function getGraphData(days) {
+  const result = [];
+  const today_d = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today_d);
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const log = data.logs[key] || [];
+    const pct = data.habits.length ? log.length / data.habits.length : 0;
+    result.push({ key, pct, label: d.getDate() });
+  }
+  return result;
+}
+
+function drawGraph() {
+  const canvas = document.getElementById('chart-canvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth, H = 140;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const c = canvas.getContext('2d');
+  c.scale(dpr, dpr);
+
+  const pts = getGraphData(graphPeriod);
+  const padL = 28, padR = 10, padT = 10, padB = 24;
+  const gW = W - padL - padR, gH = H - padT - padB;
+
+  c.clearRect(0, 0, W, H);
+
+  // Grid lines
+  [0, 0.25, 0.5, 0.75, 1].forEach(v => {
+    const y = padT + gH * (1 - v);
+    c.strokeStyle = 'rgba(42,42,58,0.8)';
+    c.lineWidth = 1;
+    c.setLineDash([4, 4]);
+    c.beginPath(); c.moveTo(padL, y); c.lineTo(W - padR, y); c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = 'rgba(136,136,170,0.7)';
+    c.font = '9px Space Mono, monospace';
+    c.textAlign = 'right';
+    c.fillText(`${Math.round(v*100)}%`, padL - 4, y + 3);
+  });
+
+  if (pts.length < 2) return;
+
+  // Area fill
+  const grad = c.createLinearGradient(0, padT, 0, padT + gH);
+  grad.addColorStop(0, 'rgba(0,255,136,0.25)');
+  grad.addColorStop(1, 'rgba(0,255,136,0)');
+  c.fillStyle = grad;
+  c.beginPath();
+  pts.forEach((p, i) => {
+    const x = padL + (i / (pts.length - 1)) * gW;
+    const y = padT + gH * (1 - p.pct);
+    i === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+  });
+  c.lineTo(padL + gW, padT + gH);
+  c.lineTo(padL, padT + gH);
+  c.closePath(); c.fill();
+
+  // Line
+  c.strokeStyle = '#00ff88';
+  c.lineWidth = 2.5;
+  c.lineJoin = 'round';
+  c.setLineDash([]);
+  c.beginPath();
+  pts.forEach((p, i) => {
+    const x = padL + (i / (pts.length - 1)) * gW;
+    const y = padT + gH * (1 - p.pct);
+    i === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+  });
+  c.stroke();
+
+  // Dots + labels
+  pts.forEach((p, i) => {
+    const x = padL + (i / (pts.length - 1)) * gW;
+    const y = padT + gH * (1 - p.pct);
+    c.fillStyle = '#00ff88';
+    c.beginPath(); c.arc(x, y, 3.5, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#00ff88';
+    c.beginPath(); c.arc(x, y, 1.5, 0, Math.PI*2); c.fill();
+    if (i % Math.ceil(pts.length / 7) === 0 || i === pts.length - 1) {
+      c.fillStyle = 'rgba(136,136,170,0.8)';
+      c.font = '9px Space Mono, monospace';
+      c.textAlign = 'center';
+      c.fillText(p.label, x, H - 4);
+    }
+  });
+}
+
+// ─── HABITS ──────────────────────────────────────────────────
+function getTodayLog() {
+  return new Set(data.logs[today()] || []);
+}
+
+function getStreak(habitId) {
+  let streak = 0;
+  const d = new Date();
+  while (true) {
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const log = data.logs[key] || [];
+    if (log.includes(habitId)) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+function getTotalDone(habitId) {
+  return Object.values(data.logs).filter(log => log.includes(habitId)).length;
+}
+
+function renderHabits() {
+  const list = document.getElementById('habits-list');
+  const todayLog = getTodayLog();
+  const allDays = Object.keys(data.logs).length || 1;
+
+  if (data.habits.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="big">🎯</div><p>No habits yet!<br>Add your first habit below.</p></div>`;
+    updateStats();
+    return;
+  }
+
+  list.innerHTML = '';
+  data.habits.forEach((h, idx) => {
+    const done = todayLog.has(h.id);
+    const streak = getStreak(h.id);
+    const total = getTotalDone(h.id);
+    const pct = Math.round((total / allDays) * 100);
+
+    const card = document.createElement('div');
+    card.className = `habit-card ${done ? 'done' : ''}`;
+    card.style.animationDelay = `${idx * 0.06}s`;
+    card.innerHTML = `
+      <div class="habit-checkbox ${done ? 'checked' : ''}" onclick="toggleHabit('${h.id}', this)">
+        ${done ? '✓' : ''}
+      </div>
+      <div class="habit-info">
+        <div class="habit-name ${done ? 'done' : ''}">${h.icon} ${h.name}</div>
+        <div class="habit-streak">
+          ${streak > 0 ? `🔥 ${streak} day streak` : 'Start your streak!'}
+          ${total > 0 ? ` · ${total} total` : ''}
+        </div>
+      </div>
+      <div class="habit-right">
+        <div class="habit-pct">${pct}%</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="habit-actions">
+        <button class="icon-btn" onclick="deleteHabit('${h.id}')" title="Delete">🗑</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+  updateStats();
+}
+
+function toggleHabit(id, el) {
+  const todayKey = today();
+  if (!data.logs[todayKey]) data.logs[todayKey] = [];
+  const log = data.logs[todayKey];
+  const idx = log.indexOf(id);
+
+  if (idx === -1) {
+    log.push(id);
+    showToast('✅ Habit done! Keep going!');
+    if (log.length === data.habits.length) {
+      setTimeout(() => { confetti(); showToast('🎉 All habits done today! Amazing!'); }, 300);
+    }
+  } else {
+    log.splice(idx, 1);
+  }
+  saveLogs(data.logs);
+  renderHabits();
+  drawGraph();
+  renderHeatmap();
+  renderHistory();
+  renderHabitStats();
+}
+
+function deleteHabit(id) {
+  if (!confirm('Delete this habit?')) return;
+  data.habits = data.habits.filter(h => h.id !== id);
+  saveHabits(data.habits);
+  // Remove from all logs
+  Object.keys(data.logs).forEach(k => {
+    data.logs[k] = data.logs[k].filter(x => x !== id);
+  });
+  saveLogs(data.logs);
+  renderHabits();
+  renderHabitStats();
+  showToast('🗑 Habit deleted');
+}
+
+function updateStats() {
+  const todayLog = getTodayLog();
+  document.getElementById('stat-today').textContent = `${todayLog.size}/${data.habits.length}`;
+
+  // Overall streak (all habits done)
+  let streak = 0;
+  const d = new Date();
+  while (true) {
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const log = data.logs[key] || [];
+    if (data.habits.length > 0 && log.length === data.habits.length) { streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  document.getElementById('stat-streak').textContent = streak;
+
+  // Total all-time completions
+  const total = Object.values(data.logs).reduce((a, l) => a + l.length, 0);
+  document.getElementById('stat-total').textContent = total;
+}
+
+// ─── HEATMAP ─────────────────────────────────────────────────
+function renderHeatmap() {
+  const grid = document.getElementById('heatmap-grid');
+  const days = ['S','M','T','W','T','F','S'];
+  let html = days.map(d => `<div class="heatmap-day-label">${d}</div>`).join('');
+
+  const cells = [];
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(start.getDate() - 27);
+
+  // Pad start to Sunday
+  const startDay = start.getDay();
+  for (let i = 0; i < startDay; i++) cells.push(null);
+
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
+    cells.push(new Date(d));
+  }
+
+  const todayStr = today();
+  cells.forEach(d => {
+    if (!d) { html += `<div></div>`; return; }
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const log = data.logs[key] || [];
+    const n = data.habits.length;
+    const pct = n ? log.length / n : 0;
+    let level = '';
+    if (pct > 0) level = pct <= 0.25 ? 'l1' : pct <= 0.5 ? 'l2' : pct <= 0.75 ? 'l3' : 'l4';
+    const isToday = key === todayStr ? 'today' : '';
+    html += `<div class="heatmap-cell ${level} ${isToday}" title="${formatDate(key)}: ${log.length}/${n}"></div>`;
+  });
+
+  grid.innerHTML = html;
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────
+function renderHistory() {
+  const tbody = document.getElementById('history-body');
+  const rows = [];
+  for (let i = 0; i < 30; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const log = data.logs[key] || [];
+    const n = data.habits.length;
+    const pct = n ? Math.round((log.length/n)*100) : 0;
+    rows.push(`<tr>
+      <td>${formatDate(key)}</td>
+      <td>${log.length}/${n}</td>
+      <td class="${pct===100?'badge-done':pct===0?'badge-miss':''}">${pct}%</td>
+    </tr>`);
+  }
+  tbody.innerHTML = rows.join('');
+}
+
+// ─── HABIT STATS ─────────────────────────────────────────────
+function renderHabitStats() {
+  const cont = document.getElementById('habit-stats-list');
+  const allDays = Math.max(Object.keys(data.logs).length, 1);
+  cont.innerHTML = '';
+  data.habits.forEach(h => {
+    const total = getTotalDone(h.id);
+    const streak = getStreak(h.id);
+    const pct = Math.round((total/allDays)*100);
+    const div = document.createElement('div');
+    div.className = 'graph-card';
+    div.style.marginBottom = '12px';
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="font-size:24px;">${h.icon}</span>
+        <div>
+          <div style="font-size:15px;font-weight:700;">${h.name}</div>
+          <div style="font-size:11px;color:var(--text2);font-family:'Space Mono',monospace;">🔥 ${streak} streak · ${total} total days</div>
+        </div>
+        <div style="margin-left:auto;font-size:22px;font-weight:800;font-family:'Space Mono',monospace;color:var(--accent);">${pct}%</div>
+      </div>
+      <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:99px;transition:width 0.6s ease;"></div>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+  if (data.habits.length === 0) {
+    cont.innerHTML = `<div class="empty-state"><div class="big">📊</div><p>Add habits to see stats!</p></div>`;
+  }
+}
+
+// ─── ADD HABIT MODAL ─────────────────────────────────────────
+function buildEmojiGrid() {
+  const grid = document.getElementById('emoji-grid');
+  grid.innerHTML = EMOJIS.map(e =>
+    `<div class="emoji-opt ${e===selectedEmoji?'selected':''}" onclick="selectEmoji('${e}', this)">${e}</div>`
+  ).join('');
+}
+
+function selectEmoji(e, el) {
+  selectedEmoji = e;
+  document.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function openAddModal() {
+  selectedEmoji = '🏃';
+  document.getElementById('habit-name-input').value = '';
+  buildEmojiGrid();
+  document.getElementById('add-modal').classList.add('open');
+  setTimeout(() => document.getElementById('habit-name-input').focus(), 300);
+}
+
+function closeModal() { document.getElementById('add-modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id === 'add-modal') closeModal(); }
+
+function addHabit() {
+  const name = document.getElementById('habit-name-input').value.trim();
+  if (!name) { showToast('⚠️ Enter a habit name!'); return; }
+  const id = 'h' + Date.now();
+  data.habits.push({ id, name, icon: selectedEmoji });
+  saveHabits(data.habits);
+  closeModal();
+  renderHabits();
+  renderHabitStats();
+  showToast(`✨ "${name}" added!`);
+}
+
+// ─── NAV ─────────────────────────────────────────────────────
+function showPage(name, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  navEl.classList.add('active');
+
+  if (name === 'history') renderHistory();
+  if (name === 'stats') renderHabitStats();
+  if (name === 'home') { drawGraph(); renderHeatmap(); }
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────
+function saveStartDate(val) {
+  localStorage.setItem('hf_start', val);
+  data.startDate = val;
+}
+
+function toggleNotif(btn) {
+  btn.classList.toggle('on');
+  if (btn.classList.contains('on') && 'Notification' in window) {
+    Notification.requestPermission();
+  }
+}
+
+function resetAll() {
+  if (!confirm('Reset ALL data? This cannot be undone!')) return;
+  localStorage.removeItem('hf_habits');
+  localStorage.removeItem('hf_logs');
+  localStorage.removeItem('hf_start');
+  localStorage.removeItem('hf_moti');
+  location.reload();
+}
+
+// ─── CONFETTI ────────────────────────────────────────────────
+function confetti() {
+  const colors = ['#00ff88','#7c3aed','#f59e0b','#ff4466','#3b82f6'];
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-10px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.transform = `rotate(${Math.random()*360}deg)`;
+      el.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }, i * 40);
+  }
+}
+
+// ─── TOAST ───────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── ENTER KEY ───────────────────────────────────────────────
+document.getElementById('habit-name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addHabit();
+});
+
+// ─── CANVAS RESIZE ───────────────────────────────────────────
+window.addEventListener('resize', drawGraph);
+
+// ─── INITIAL RENDER ──────────────────────────────────────────
+renderHabits();
+setTimeout(drawGraph, 100);
+renderHeatmap();
+</script>
+</body>
+</html>
